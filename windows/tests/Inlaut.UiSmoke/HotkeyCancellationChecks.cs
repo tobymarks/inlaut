@@ -173,10 +173,15 @@ internal static class HotkeyCancellationChecks
         Set("_activeSpeechLanguage", "de"); Set("_isModelReady", true);
         Set("_captureRemaining", 3); Set("_lastDictation", "previous completed dictation");
         Set("_dictationTarget", new DirectTextInserter.InputTarget(new IntPtr(1), new IntPtr(2)));
-        using var audio = new MemoryStream(new byte[32000]);
+        using var limit = new System.Windows.Forms.Timer { Interval = StreamingAudio.MaxSeconds * 1000 };
+        Set("_takeLimit", limit);
+        var audioField = typeof(AudioRecorder).GetField("_audio", PrivateInstance)!;
+        var audio = new StreamingAudio(NAudio.Wave.WaveFormat.CreateIeeeFloatWaveFormat(16000, 1));
+        audio.Append(new byte[64000]);
         trigger.OnStart = () =>
         {
-            typeof(AudioRecorder).GetField("_buffer", PrivateInstance)!.SetValue(recorder, audio);
+            audioField.SetValue(recorder, audio);
+            limit.Start();
             typeof(AudioRecorder).GetProperty(nameof(AudioRecorder.IsRecording))!.SetValue(recorder, true);
         };
         int normalStops = 0;
@@ -185,11 +190,11 @@ internal static class HotkeyCancellationChecks
         Key(trigger, 0x11, down: true);
         Hold.Invoke(trigger, null);
         await Drain();
-        Require(recorder.IsRecording, "Application discard fixture did not record.");
+        Require(recorder.IsRecording && limit.Enabled && audioField.GetValue(recorder) == audio, "Application discard fixture did not record.");
         Key(trigger, 0x41, down: true);
         Key(trigger, 0x11, down: false);
         await Drain();
-        Require(normalStops == 0 && !recorder.IsRecording && !audio.CanRead && Get("_dictationTarget") == null,
+        Require(normalStops == 0 && !recorder.IsRecording && audioField.GetValue(recorder) == null && !limit.Enabled && Get("_dictationTarget") == null,
             "Application cancellation did not dispose audio and clear its target.");
         Require((int)Get("_captureRemaining")! == 3 && (string)Get("_lastDictation")! == "previous completed dictation" && !(bool)Get("_isTranscribing")!,
             "Application cancellation entered transcription or changed saved dictation state.");
