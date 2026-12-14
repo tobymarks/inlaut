@@ -26,56 +26,34 @@ private struct MenuContent: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        Text(state.status.label)
-        if state.trigger == .globe {
-            Text("Dictate: 🌐 key")
-        } else {
-            Text("Shortcut: \(state.shortcut.display)")
-        }
-        if state.isDictating {
-            Button("Discard Dictation") { state.cancelDictation() }
-        }
-        if let engine = state.activeEngine {
-            Text("Recognition: \(engine.name)")
-        }
-        switch state.models.modelState {
-        case .downloading(let fraction):
-            Text("Downloading \(state.models.model.name): \(Int(fraction * 100)) %")
-        case .missing, .failed:
-            if state.models.engineChoice == .parakeet {
-                Button("Download Parakeet Model …") { state.showSetup() }
-            }
-        default:
-            EmptyView()
-        }
-        if state.models.keepModels, state.models.engineChoice == .parakeet {
-            Picker("Language", selection: $state.language) {
-                ForEach(DictationLanguage.allCases) { Text($0.label).tag($0) }
-            }
-        }
-        if let pending = state.models.modelSwitch, case .loading = pending.phase {
-            Text("Loading \(pending.model.name) …")
-        }
-        if let pending = state.models.modelSwitch, case .downloading(let fraction) = pending.phase {
-            Text("Switching to \(pending.model.name): \(Int(fraction * 100)) %")
-        }
-
-        if !state.lastText.isEmpty {
-            Button("Copy Last Dictation") { state.copyLastText() }
-            Button("Forget Last Dictation") { state.clearLastText() }
-        }
-
+        status
         Divider()
 
-        if !state.accessibilityGranted || !state.microphoneGranted {
-            Button("Set Up Permissions …") { state.showSetup() }
+        if state.isDictating {
+            Button("Discard Dictation", systemImage: "xmark.circle") { state.cancelDictation() }
         }
+        if !state.lastText.isEmpty {
+            Button("Copy Last Dictation", systemImage: "doc.on.doc") { state.copyLastText() }
+            Button("Forget Last Dictation", systemImage: "trash") { state.clearLastText() }
+        }
+        Button("Transcribe File …", systemImage: "waveform") { state.chooseFileToTranscribe() }
 
-        Button("Transcribe File …") { state.chooseFileToTranscribe() }
-        Picker("Mode", selection: $state.mode) {
-            ForEach(Mode.allCases) { Text($0.label).tag($0) }
+        Divider()
+        Picker(selection: $state.language) {
+            ForEach(DictationLanguage.allCases) { Text($0.label).tag($0) }
+        } label: {
+            Label("Language", systemImage: "globe")
         }
-        Button("Settings …") {
+        .pickerStyle(.menu)
+        if state.trigger == .shortcut {
+            Picker(selection: $state.mode) {
+                ForEach(Mode.allCases) { Text($0.label).tag($0) }
+            } label: {
+                Label("Mode", systemImage: "keyboard")
+            }
+            .pickerStyle(.menu)
+        }
+        Button("Settings …", systemImage: "gearshape") {
             NSApp.activate()
             openSettings()
         }
@@ -83,8 +61,42 @@ private struct MenuContent: View {
         CheckForUpdatesButton(updater: state.updater)
 
         Divider()
-        Button("Quit") { NSApp.terminate(nil) }
+        Button("Quit", systemImage: "power") { NSApp.terminate(nil) }
             .keyboardShortcut("q")
             .onAppear { state.permissions.refresh() }
+    }
+
+    @ViewBuilder private var status: some View {
+        if let engine = state.activeEngine, state.status == .ready {
+            Text(verbatim: "\(state.status.label) · \(engine.name)")
+        } else {
+            Text(state.status.label)
+        }
+        if state.trigger == .globe {
+            Text("Hold 🌐 or double-tap")
+        } else if state.mode == .hold {
+            Text("Hold \(state.shortcut.display)")
+        } else {
+            Text("Press \(state.shortcut.display) to start or stop")
+        }
+        if !state.accessibilityGranted || !state.microphoneGranted {
+            Button("Set Up Permissions …", systemImage: "lock.shield") { state.showSetup() }
+        }
+        switch state.models.modelState {
+        case .downloading(let fraction):
+            Text("Downloading \(state.models.model.name): \(Int(fraction * 100)) %")
+        case .missing, .failed:
+            if state.models.engineChoice == .parakeet {
+                Button("Download Parakeet Model …", systemImage: "arrow.down.circle") { state.showSetup() }
+            }
+        default:
+            EmptyView()
+        }
+        if let pending = state.models.modelSwitch, case .loading = pending.phase {
+            Text("Loading \(pending.model.name) …")
+        }
+        if let pending = state.models.modelSwitch, case .downloading(let fraction) = pending.phase {
+            Text("Switching to \(pending.model.name): \(Int(fraction * 100)) %")
+        }
     }
 }

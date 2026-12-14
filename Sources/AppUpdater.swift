@@ -91,7 +91,7 @@ struct CheckForUpdatesButton: View {
 
     var body: some View {
         Button(updater.availableVersion.map { String(localized: "Update to \($0) Available …") }
-               ?? String(localized: "Check for Updates …")) {
+               ?? String(localized: "Check for Updates …"), systemImage: "arrow.triangle.2.circlepath") {
             updater.checkForUpdates()
         }
         .disabled(!updater.canCheckForUpdates || updater.isBusy)

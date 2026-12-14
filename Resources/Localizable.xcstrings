@@ -354,16 +354,6 @@
         }
       }
     },
-    "Dictate: 🌐 key": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diktieren: 🌐-Taste"
-          }
-        }
-      }
-    },
     "Discard Dictation": {
       "localizations": {
         "de": {
@@ -934,16 +924,6 @@
         }
       }
     },
-    "Recognition: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erkennung: %@"
-          }
-        }
-      }
-    },
     "Remove": {
       "localizations": {
         "de": {
@@ -1060,16 +1040,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kurzbefehl"
-          }
-        }
-      }
-    },
-    "Shortcut: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kurzbefehl: %@"
           }
         }
       }
@@ -2113,6 +2083,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein Probediktat erscheint nur hier."
+          }
+        }
+      }
+    },
+    "Hold 🌐 or double-tap": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🌐 halten oder zweimal tippen"
+          }
+        }
+      }
+    },
+    "Hold %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ halten"
+          }
+        }
+      }
+    },
+    "Press %@ to start or stop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zum Starten oder Stoppen drücken"
           }
         }
       }

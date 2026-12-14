@@ -176,7 +176,6 @@ struct SettingsView: View {
     }
 
     @ViewBuilder private var about: some View {
-        LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
         UpdateSettingsView(updater: state.updater)
 
         Section {
