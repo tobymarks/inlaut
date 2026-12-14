@@ -179,6 +179,14 @@ final class TextProcessingTests: XCTestCase {
         XCTAssertEqual(rules.apply(to: "Dum, Dummer und dum. Preis!"), "DAM, Dummer und DAM. $5\\Stück!")
     }
 
+    func testCompiledRulesPreserveOrderAndRefreshAfterEdit() {
+        let rules = [Replacement(from: "Meyle und Müller", to: "Firma"), Replacement(from: "Firma", to: "$5")]
+        var pipeline = TextPipeline(languages: [.german], replacements: rules, compiled: CompiledReplacements(rules))
+        XCTAssertEqual(pipeline.transcript("Meyle und Müller"), "$5")
+        pipeline.replacements[1].to = "Neu"
+        XCTAssertEqual(pipeline.transcript("Meyle und Müller"), "Neu")
+    }
+
     func testLongerReplacementWins() {
         let rules = [Replacement(from: "Müller", to: "Miller"), Replacement(from: "Meyle und Müller", to: "Firma")]
         XCTAssertEqual(rules.apply(to: "Meyle und Müller und Müller"), "Firma und Miller")
@@ -495,6 +503,28 @@ final class TextProcessingTests: XCTestCase {
         let origin = RecordingIndicator.bottomOrigin(size: NSSize(width: 120, height: 32),
                                                      screenFrame: NSRect(x: -1920, y: -200, width: 1920, height: 1080))
         XCTAssertEqual(origin, NSPoint(x: -1020, y: -188))
+    }
+
+    func testTrailingAudioNeedsSustainedSilenceAfterSignal() throws {
+        let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 16000, channels: 1))
+        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 2000))
+        buffer.frameLength = 2000
+        let samples = try XCTUnwrap(buffer.floatChannelData?[0])
+        samples.initialize(repeating: 0, count: 2000)
+        let meter = Meter()
+        meter.update(buffer)
+        meter.update(buffer)
+        XCTAssertEqual(meter.trailingAudio, .milliseconds(150))
+        samples[0] = 0.1
+        meter.update(buffer)
+        samples[0] = 0
+        meter.update(buffer)
+        XCTAssertEqual(meter.trailingAudio, .milliseconds(150))
+        meter.update(buffer)
+        XCTAssertEqual(meter.trailingAudio, .milliseconds(40))
+        samples[0] = 0.01
+        meter.update(buffer)
+        XCTAssertEqual(meter.trailingAudio, .milliseconds(150))
     }
 
     func testMeterKeepsPeakAndUpdatesCurrent() throws {

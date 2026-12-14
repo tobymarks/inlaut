@@ -121,6 +121,7 @@ final class Recorder {
     #endif
 
     /// Loudest sample of the latest buffer (0…1), for the level display.
+    var trailingAudio: Duration { meter?.trailingAudio ?? .milliseconds(150) }
     var level: Float { meter?.current ?? 0 }
 
     func stop() -> Take {
@@ -218,6 +219,12 @@ private final class Once: Sendable {
 /// One writer (the audio tap), concurrent readers (the UI). Atomic bit
 /// patterns keep the realtime callback free of locks and allocations.
 final class Meter: Sendable {
+    // Keep the full tail for quiet voices, startup and noisy rooms. Only
+    // shorten it after sustained near-silence following a clear signal.
+    private let quietFrames = Atomic<Int>(0)
+    private let canShorten = Atomic<Bool>(false)
+    var trailingAudio: Duration { canShorten.load(ordering: .relaxed) ? .milliseconds(40) : .milliseconds(150) }
+
     private let peakBits = Atomic<UInt32>(0)
     private let currentBits = Atomic<UInt32>(0)
     var peak: Float { Float(bitPattern: peakBits.load(ordering: .relaxed)) }
@@ -239,6 +246,9 @@ final class Meter: Sendable {
         for i in 0..<Int(buffer.frameLength) {
             loudest = max(loudest, abs(data[i]))
         }
+        let quiet = loudest < 0.001 ? quietFrames.load(ordering: .relaxed) + Int(buffer.frameLength) : 0
+        quietFrames.store(quiet, ordering: .relaxed)
+        canShorten.store(peak >= 0.02 && Double(quiet) >= buffer.format.sampleRate * 0.25, ordering: .relaxed)
         currentBits.store(loudest.bitPattern, ordering: .relaxed)
         if firstSignal.load(ordering: .relaxed) < 0 {
             let ms = Int((DispatchTime.now().uptimeNanoseconds &- since) / 1_000_000)

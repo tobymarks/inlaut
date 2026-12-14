@@ -1,6 +1,5 @@
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
-using NAudio.Wave.SampleProviders;
 
 namespace Inlaut.App;
 
@@ -13,10 +12,8 @@ public class AudioRecorder : IDisposable
 {
     private WasapiCapture? _capture;
     private MMDevice? _device;
-    private MemoryStream? _buffer;
-    private WaveFormat? _format;
+    private StreamingAudio? _audio;
     private readonly object _gate = new();
-    private bool _retain;
     public bool IsRecording { get; private set; }
     public float CurrentLevel { get; private set; }
     public Exception? Failure { get; private set; }
@@ -46,24 +43,21 @@ public class AudioRecorder : IDisposable
             if (_device.State != DeviceState.Active) throw new InvalidOperationException(UiText.Get("Das gewählte Mikrofon ist nicht verbunden. Bitte in den Einstellungen ein anderes wählen."));
             ActiveDeviceName = _device.FriendlyName;
             _capture = new WasapiCapture(_device);
-            _format = _capture.WaveFormat;
-            _retain = retainAudio;
-            _buffer = retainAudio ? new MemoryStream() : null;
+            var audio = new StreamingAudio(_capture.WaveFormat, retainAudio);
+            _audio = audio;
             _capture.DataAvailable += (_, e) =>
             {
                 lock (_gate)
                 {
-                    if (!IsRecording) return;
-                    if (_retain) _buffer!.Write(e.Buffer, 0, e.BytesRecorded);
-                    using var block = new RawSourceWaveStream(new MemoryStream(e.Buffer, 0, e.BytesRecorded, false), _format);
-                    var provider = block.ToSampleProvider();
-                    float[] levels = new float[1024];
-                    float peak = 0;
-                    int read;
-                    while ((read = provider.Read(levels)) > 0)
-                        for (int i = 0; i < read; i++) peak = Math.Max(peak, Math.Abs(levels[i]));
-                    CurrentLevel = Math.Clamp(peak, 0, 1);
+                    if (!IsRecording || audio != _audio || audio.Full || Failure != null) return;
+                    try
+                    {
+                        audio.Append(e.Buffer.AsSpan(0, e.BytesRecorded));
+                        CurrentLevel = audio.Level;
+                    }
+                    catch (Exception error) { Failure = error; }
                 }
+                if (Failure != null) DeviceFailed?.Invoke();
             };
             _capture.RecordingStopped += (_, e) =>
             {
@@ -77,36 +71,33 @@ public class AudioRecorder : IDisposable
         catch { Dispose(); throw; }
     }
 
-    public float[] Stop()
+    public float[] Stop() => StopCapture()?.Finish() ?? [];
+
+    internal StreamingAudio? StopCapture()
     {
-        if (_capture == null) return [];
+        if (_capture == null) return null;
         // Stop outside the buffer lock: capture shutdown joins its worker.
         try { _capture.StopRecording(); } catch (Exception error) { Failure ??= error; }
         try { _capture.Dispose(); } catch (Exception error) { Failure ??= error; }
         _capture = null;
-        byte[] bytes;
+        StreamingAudio? audio;
         lock (_gate)
         {
             IsRecording = false;
             CurrentLevel = 0;
-            bytes = _buffer?.ToArray() ?? [];
-            _buffer?.Dispose(); _buffer = null;
+            audio = _audio;
+            _audio = null;
         }
         _device?.Dispose(); _device = null;
         if (Failure != null) throw new InvalidOperationException(UiText.Get("Die Mikrofonaufnahme wurde unterbrochen. Bitte das Gerät prüfen und erneut diktieren."), Failure);
-        return bytes.Length == 0 ? [] : ConvertTo16kMono(bytes, _format!);
+        return audio;
     }
 
     internal static float[] ConvertTo16kMono(byte[] bytes, WaveFormat format)
     {
-        using var stream = new RawSourceWaveStream(new MemoryStream(bytes, false), format);
-        ISampleProvider samples = new MonoProvider(stream.ToSampleProvider());
-        if (samples.WaveFormat.SampleRate != 16000) samples = new WdlResamplingSampleProvider(samples, 16000);
-        var result = new List<float>();
-        float[] block = new float[4096];
-        int read;
-        while ((read = samples.Read(block)) > 0) result.AddRange(block.Take(read));
-        return result.ToArray();
+        var audio = new StreamingAudio(format);
+        audio.Append(bytes);
+        return audio.Finish();
     }
 
     public void Dispose()
@@ -115,27 +106,8 @@ public class AudioRecorder : IDisposable
         try { _capture?.StopRecording(); } catch { }
         try { _capture?.Dispose(); } catch { }
         _capture = null;
-        lock (_gate) { _buffer?.Dispose(); _buffer = null; }
+        lock (_gate) { _audio = null; }
         _device?.Dispose(); _device = null;
         CurrentLevel = 0;
-    }
-
-    private sealed class MonoProvider(ISampleProvider source) : ISampleProvider
-    {
-        public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(source.WaveFormat.SampleRate, 1);
-        public int Read(Span<float> buffer)
-        {
-            int channels = source.WaveFormat.Channels;
-            float[] input = new float[buffer.Length * channels];
-            int read = source.Read(input);
-            int frames = read / channels;
-            for (int i = 0; i < frames; i++)
-            {
-                float value = 0;
-                for (int c = 0; c < channels; c++) value += input[i * channels + c];
-                buffer[i] = value / channels;
-            }
-            return frames;
-        }
     }
 }

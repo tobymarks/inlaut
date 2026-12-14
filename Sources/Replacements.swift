@@ -11,12 +11,25 @@ struct Replacement: Codable, Hashable, Identifiable {
 
 extension [Replacement] {
     func apply(to text: String) -> String {
-        // Longer phrases first, so "Meyle und Müller" wins over "Müller".
-        sorted { $0.from.count > $1.from.count }.reduce(text) { text, rule in
+        CompiledReplacements(self).apply(to: text)
+    }
+}
+
+struct CompiledReplacements: Sendable {
+    private let rules: [(NSRegularExpression, String)]
+
+    init(_ replacements: [Replacement]) {
+        // Preserve sequential replacement and longest-phrase priority.
+        rules = replacements.sorted { $0.from.count > $1.from.count }.compactMap { rule in
             let pattern = "(?<![\\p{L}\\p{N}])" + NSRegularExpression.escapedPattern(for: rule.from) + "(?![\\p{L}\\p{N}])"
-            guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return text }
-            return regex.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text),
-                                                  withTemplate: NSRegularExpression.escapedTemplate(for: rule.to))
+            guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return nil }
+            return (regex, NSRegularExpression.escapedTemplate(for: rule.to))
+        }
+    }
+
+    func apply(to text: String) -> String {
+        rules.reduce(text) { text, rule in
+            rule.0.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: rule.1)
         }
     }
 }

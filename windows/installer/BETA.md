@@ -1,6 +1,6 @@
 # Windows beta
 
-This is the public unsigned beta 0.7.0-beta.11, not a general production release.
+This is the public unsigned beta 0.7.0-beta.12, not a general production release.
 Download only from https://inlaut.de/windows (German) or
 https://inlaut.de/en/windows (English), which link to the project's GitHub release.
 Windows may display SmartScreen ("Windows protected your PC") or an unknown

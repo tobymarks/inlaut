@@ -100,3 +100,32 @@ try
 finally { Directory.Delete(waveRoot, true); }
 
 CorpusChecks.Run();
+
+foreach (int rate in new[] { 8000, 16000, 44100, 48000, 96000 })
+{
+    var format = NAudio.Wave.WaveFormat.CreateIeeeFloatWaveFormat(rate, 2);
+    var input = new float[rate * 2 * 3];
+    for (int i = 0; i < input.Length / 2; i++)
+        input[2 * i] = input[2 * i + 1] = .2f * (float)Math.Sin(2 * Math.PI * 440 * i / rate);
+    var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(input.AsSpan());
+    var continuous = new Inlaut.App.StreamingAudio(format);
+    continuous.Append(bytes);
+    var expected = continuous.Finish();
+    var packets = new Inlaut.App.StreamingAudio(format);
+    var capped = new Inlaut.App.StreamingAudio(format, limit: 12345);
+    var preview = new Inlaut.App.StreamingAudio(format, retain: false);
+    while (!bytes.IsEmpty)
+    {
+        int length = Math.Min(317 * format.BlockAlign, bytes.Length);
+        packets.Append(bytes[..length]);
+        capped.Append(bytes[..length]);
+        preview.Append(bytes[..length]);
+        bytes = bytes[length..];
+    }
+    var result = packets.Finish();
+    if (Math.Abs(result.Length - 48000) > 10 || !result.SequenceEqual(expected) ||
+        result.Max(Math.Abs) is < .15f or > .25f || !capped.Full ||
+        !capped.Finish().SequenceEqual(result.Take(12345)) || preview.Level <= 0 || preview.Finish().Length != 0)
+        throw new Exception($"Streaming conversion failed at {rate} Hz ({result.Length} samples)");
+}
+Console.WriteLine("PASS: packet boundaries, sample rates, recording limit and preview retention");

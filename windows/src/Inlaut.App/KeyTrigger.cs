@@ -26,7 +26,17 @@ public class KeyTrigger : IDisposable
     public bool IsSuspended
     {
         get => _isSuspended;
-        set { _isSuspended = value; _startGeneration++; _phase = Phase.Idle; _keyDown = false; _lastTapAt = DateTime.MinValue; _ignoreNextRelease = false; _holdTimer?.Stop(); }
+        set { _isSuspended = value; ResetTake(); }
+    }
+
+    internal void ResetTake()
+    {
+        _startGeneration++;
+        _phase = Phase.Idle;
+        _keyDown = false;
+        _lastTapAt = DateTime.MinValue;
+        _ignoreNextRelease = false;
+        _holdTimer?.Stop();
     }
     private bool _ignoreNextRelease = false;
     private bool _keyDown;

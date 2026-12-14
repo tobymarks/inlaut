@@ -11,7 +11,10 @@ struct TextPipeline: Sendable {
     var tidy = false
     /// Self-corrections are offered to whoever confirms them; needs `tidy`.
     var corrections = false
-    var replacements: [Replacement] = []
+    var replacements: [Replacement] = [] {
+        didSet { compiled = CompiledReplacements(replacements) }
+    }
+    var compiled: CompiledReplacements? = nil
     var snippets: [Snippet] = []
     /// The rules of the app being dictated into (#17), applied last.
     var appRule: AppRule?
@@ -58,6 +61,6 @@ struct TextPipeline: Sendable {
         if swissSpelling, languages.contains(.german) {
             text = text.replacingOccurrences(of: "ß", with: "ss").replacingOccurrences(of: "ẞ", with: "SS")
         }
-        return replacements.apply(to: text)
+        return (compiled ?? CompiledReplacements(replacements)).apply(to: text)
     }
 }

@@ -8,14 +8,14 @@ A local dictation app for macOS, with a native Windows beta. Hold a key combinat
 
 inlaut is free and open source (GPL-3.0). It is a local alternative to cloud dictation apps such as Wispr Flow, and to Superwhisper or MacWhisper if dictation into any app is all you need: no account, no subscription, no AI rewriting. Website: [inlaut.de](https://inlaut.de) (German) and [inlaut.de/en](https://inlaut.de/en); a sourced [comparison of Mac dictation apps](https://inlaut.de/en/compare) lists where each one recognises speech and what it costs.
 
-- **Local only.** Speech is recognised on this Mac. No account, no cloud, nothing stored.
+- **Local only.** Speech is recognised on this Mac. No account or cloud processing. Dictation audio is not saved. The last recognized text stays in memory for copying until you replace it, choose “Forget Last Dictation” or quit. This leaves existing clipboard contents and pasted text untouched.
 - **German and English, also mixed.** Uses [Parakeet Ultra](https://huggingface.co/moondream/parakeet-ultra), a post-training of NVIDIA Parakeet TDT 0.6B v3, as Core ML on the Neural Engine through [FluidAudio](https://github.com/FluidInference/FluidAudio). It handles technical terms and anglicisms far better than the recogniser built into macOS and writes ß. A 10-second dictation is text in well under 0.1 s on an M3; two minutes take about one second.
 - **Light.** The model (≈ 630 MB, downloaded and checksum-verified once on first start) stays loaded at about 50 MB of app memory and loads in 0.2 s, so dictation starts the moment you press the key. Speech recognition does no work while idle and the microphone is only open while you dictate.
 - **Replacements.** Fix what the recogniser keeps getting wrong ("Dum" → "DAM").
 - **Snippets.** A spoken phrase inserts a longer stored text (signature, bank details). Replacements and snippets can be exported and imported as a file.
 - **Tidy up dictations.** Optional: leaves out filler sounds ("um") and words said twice by accident. "Resolve self-corrections" (beta, optional) turns "on Monday, no, on Tuesday" into "on Tuesday"; Apple's on-device language model confirms each case on this Mac. inlaut only removes words and never rephrases.
 - **Recordings.** "Transcribe File …" turns an audio or video file into text in its own window, with optional time stamps. It opens what macOS can decode (MP3, M4A, WAV, FLAC, MP4, MOV …) and WebM recordings with Opus audio, as browsers and web meeting tools write them. Five minutes of audio take a few seconds; the transcript is only stored if you save it.
-- **Fallback.** Apple's on-device recogniser (`SpeechAnalyzer`) is prepared independently and used until Parakeet is ready. macOS may need to download its language assets. Selecting Apple releases the Parakeet model from memory once any current dictation finishes.
+- **Fallback.** Apple’s on-device recogniser (`SpeechAnalyzer`) is prepared when selected, during the initial Parakeet download or if loading Parakeet fails. A normal start with an installed Parakeet model skips Apple preparation. macOS may need to download its language assets. Selecting Apple releases the Parakeet model from memory once any current dictation finishes.
 - **Updates.** Sparkle checks daily for signed releases, with download and installation started by the user. Automatic checks can be disabled in Settings. No dictation data or system profile is sent.
 
 <p align="center"><img src="site/public/screens/einstellungen-en.webp" width="480" alt="inlaut settings: language, engine, model, trigger key and behaviour"></p>
@@ -34,7 +34,7 @@ Or with Homebrew:
 brew install --cask tobymarks/tap/inlaut
 ```
 
-Setup downloads the speech model (around 630 MB) and guides you through microphone and Accessibility permissions. [Release notes and checksums](https://github.com/tobymarks/inlaut/releases/latest).
+Setup downloads the speech model (around 630 MB) and guides you through language selection, microphone and Accessibility permissions. Try a dictation while the setup window has focus to see the result there without pasting it. [Release notes and checksums](https://github.com/tobymarks/inlaut/releases/latest).
 
 ## Windows beta
 

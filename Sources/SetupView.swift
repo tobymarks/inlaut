@@ -4,14 +4,25 @@ import SwiftUI
 /// First-run window: downloads the speech model and walks through the two
 /// permissions. Opened by AppState, which is why it is not a SwiftUI scene.
 @MainActor
-final class SetupWindow {
+final class SetupWindow: NSObject, NSWindowDelegate {
+    private weak var app: AppState?
+    var isKey: Bool { window?.isKeyWindow == true }
+
+    func windowWillClose(_ notification: Notification) {
+        guard let app else { return }
+        if app.dictation.isTrial { app.cancelDictation() }
+        app.dictation.trialText = ""
+    }
+
     private var window: NSWindow?
 
     func show(state: AppState) {
+        app = state
         if window == nil {
             let window = NSWindow(contentViewController: NSHostingController(rootView: SetupView(state: state) { [weak self] in
                 self?.window?.close()
             }))
+            window.delegate = self
             window.title = String(localized: "Set Up inlaut")
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
@@ -26,6 +37,11 @@ final class SetupWindow {
 struct SetupView: View {
     let state: AppState
     let done: () -> Void
+    @State private var conflicts = GlobeKeySetting.conflicts
+    private var ready: Bool {
+        state.activeEngine != nil && state.microphoneGranted && state.accessibilityGranted &&
+            (state.trigger != .globe || !conflicts)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -33,17 +49,25 @@ struct SetupView: View {
                               subtitle: "Set it up once. Then dictate straight into any text field. Your voice stays on this Mac.")
 
             VStack(alignment: .leading, spacing: 14) {
-                Step(number: 1, done: state.modelState == .ready, title: "Download speech recognition") {
-                    ModelStatusView(state: state)
+                Step(number: 1, done: state.activeEngine != nil, title: "Speech Recognition") {
+                    Picker("Language", selection: Bindable(state).language) {
+                        ForEach(DictationLanguage.allCases) { Text($0.label).tag($0) }
+                    }
+                    .disabled(state.isDictating)
+                    if state.models.engineChoice == .parakeet {
+                        ModelStatusView(state: state)
+                    } else {
+                        Text(state.status.label)
+                    }
                 }
                 Step(number: 2, done: state.microphoneGranted, title: "Allow microphone") {
                     if !state.microphoneGranted {
-                        Button("Allow Microphone …") { state.requestMicrophone() }
+                        Button("Allow Microphone …") { state.permissions.requestMicrophone() }
                     }
                 }
                 if state.trigger == .globe {
-                    Step(number: 3, done: !GlobeKeySetting.conflicts, title: "Free up the 🌐 key for inlaut") {
-                        if GlobeKeySetting.conflicts {
+                    Step(number: 3, done: !conflicts, title: "Free up the 🌐 key for inlaut") {
+                        if conflicts {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text("Under Keyboard, set “Press 🌐 key to” to “Do Nothing”.")
                                     .font(.callout).foregroundStyle(.secondary)
@@ -57,7 +81,7 @@ struct SetupView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Turn on “inlaut” under Accessibility.")
                                 .font(.callout).foregroundStyle(.secondary)
-                            Button("Open Accessibility Settings …") { state.requestAccessibility() }
+                            Button("Open Accessibility Settings …") { state.permissions.requestAccessibility() }
                         }
                     }
                 }
@@ -66,6 +90,18 @@ struct SetupView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.inlautSurface, in: .rect(cornerRadius: 18))
 
+            if (state.activeEngine != nil && state.microphoneGranted) || state.dictation.isTrial {
+                HStack {
+                    if state.dictation.isTrial && state.status == .recording {
+                        Button("Stop Test") { state.dictation.stop(state) }
+                    } else {
+                        Button("Try Dictation") { state.dictation.start(state, trial: true) }
+                            .disabled(state.isDictating)
+                    }
+                    Text(state.dictation.trialText.isEmpty ? String(localized: "Your test appears here only.") : state.dictation.trialText)
+                        .lineLimit(3).textSelection(.enabled)
+                }
+            }
             HStack {
                 Group {
                     if state.trigger == .globe {
@@ -82,6 +118,7 @@ struct SetupView: View {
                 Button("Done", action: done)
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
+                    .disabled(!ready || state.isDictating)
             }
         }
         .padding(28)
@@ -90,11 +127,14 @@ struct SetupView: View {
         .tint(.inlautAccent)
         // Permissions are granted in System Settings; pick that up on return.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            state.refreshPermissions()
+            refresh()
         }
-        .onReceive(Timer.publish(every: 2, on: .main, in: .common).autoconnect()) { _ in
-            state.refreshPermissions()
-        }
+        .onAppear { refresh() }
+    }
+
+    private func refresh() {
+        state.permissions.refresh()
+        conflicts = GlobeKeySetting.conflicts
     }
 }
 
@@ -135,24 +175,24 @@ struct ModelStatusView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             current
-            ForEach(state.otherInstalledModels) { model in
+            ForEach(state.models.otherInstalledModels) { model in
                 Text("Also stored: \(model.name), \(Self.size(of: model))")
                     .font(.callout).foregroundStyle(.secondary)
             }
-            if let pending = state.modelSwitch {
+            if let pending = state.models.modelSwitch {
                 ModelSwitchView(state: state, pending: pending)
             }
         }
     }
 
     @ViewBuilder private var current: some View {
-        let name = state.model.name
-        let size = Self.size(of: state.model)
-        switch state.modelState {
+        let name = state.models.model.name
+        let size = Self.size(of: state.models.model)
+        switch state.models.modelState {
         case .missing:
             HStack {
                 Text("\(name), \(size) one-time download").font(.callout).foregroundStyle(.secondary)
-                Button("Download") { state.startDownload() }
+                Button("Download") { state.models.startDownload() }
             }
         case .downloading(let fraction):
             VStack(alignment: .leading, spacing: 8) {
@@ -161,7 +201,7 @@ struct ModelStatusView: View {
                 HStack(spacing: 12) {
                     Text("\(Int(fraction * 100)) % of \(size)").font(.callout).monospacedDigit()
                         .foregroundStyle(.secondary)
-                    Button("Cancel") { state.cancelDownload() }.controlSize(.small)
+                    Button("Cancel") { state.models.cancelDownload() }.controlSize(.small)
                 }
             }
         case .loading:
@@ -172,8 +212,8 @@ struct ModelStatusView: View {
         case .installed:
             HStack {
                 Text("\(name), \(size) on this Mac.").font(.callout).foregroundStyle(.secondary)
-                if state.engineChoice == .parakeet {
-                    Button("Activate") { state.startDownload() }
+                if state.models.engineChoice == .parakeet {
+                    Button("Activate") { state.models.startDownload() }
                 }
             }
         case .ready:
@@ -181,7 +221,7 @@ struct ModelStatusView: View {
         case .failed(let message):
             VStack(alignment: .leading, spacing: 4) {
                 Text(message).font(.callout).foregroundStyle(.red)
-                Button("Try Again") { state.startDownload() }
+                Button("Try Again") { state.models.startDownload() }
             }
         }
     }
@@ -202,14 +242,14 @@ private struct ModelSwitchView: View {
         switch pending.phase {
         case .downloading(let fraction):
             VStack(alignment: .leading, spacing: 8) {
-                Text("Switching to \(name). Until then you keep dictating with \(state.model.name).")
+                Text("Switching to \(name). Until then you keep dictating with \(state.models.model.name).")
                     .font(.callout).foregroundStyle(.secondary)
                 ProgressView(value: fraction).frame(maxWidth: 240)
                     .accessibilityLabel("Downloading \(name)")
                 HStack(spacing: 12) {
                     Text("\(Int(fraction * 100)) % of \(size)").font(.callout).monospacedDigit()
                         .foregroundStyle(.secondary)
-                    Button("Cancel") { state.cancelModelSwitch() }.controlSize(.small)
+                    Button("Cancel") { state.models.cancelModelSwitch() }.controlSize(.small)
                 }
             }
         case .loading:
@@ -221,8 +261,8 @@ private struct ModelSwitchView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Switching to \(name) failed: \(message)").font(.callout).foregroundStyle(.red)
                 HStack {
-                    Button("Try Again") { state.retryModelSwitch() }
-                    Button("Cancel") { state.cancelModelSwitch() }
+                    Button("Try Again") { state.models.retryModelSwitch() }
+                    Button("Cancel") { state.models.cancelModelSwitch() }
                 }
             }
         }

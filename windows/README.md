@@ -95,6 +95,11 @@ Das Diktat ersetzt den bisherigen Zwischenablage-Inhalt und bleibt dort, bis
 du etwas anderes kopierst. Es gibt keine zeitgesteuerte Wiederherstellung, damit
 langsame Zielprogramme nicht versehentlich den alten Inhalt einfügen. Der Diktattext wird für den
 Windows-Zwischenablageverlauf und die Cloud-Synchronisation ausgeschlossen.
+inlaut wandelt die Aufnahme laufend in 16 kHz Mono um und beendet das Diktat
+nach spätestens 30 Minuten. „Letztes Diktat vergessen“ entfernt den Text aus
+dem Tray-Menü. Geöffnete Textfenster, Zwischenablage und ausdrücklich aktivierte
+Testaufnahmen bleiben davon unberührt.
+
 Das Sprachmodell lädt im Hintergrund; Einstellungen verwenden ein Layout ohne
 gegenseitige Größenänderungen. Während die Einstellungen offen sind, ist Diktieren pausiert.
 

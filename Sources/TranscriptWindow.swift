@@ -17,7 +17,10 @@ final class FileTranscript {
 
     private(set) var phase: Phase = .empty
     private(set) var fileName = ""
-    private(set) var parts: [TranscriptPart] = []
+    @ObservationIgnored private(set) var parts: [TranscriptPart] = []
+    private(set) var documentID = UUID()
+    private weak var owner: AppState?
+    private var lastRefresh = ContinuousClock.now
     private var task: Task<Void, Never>?
     private var run: UUID?
     private let log = Logger(subsystem: "de.tobymarks.inlaut", category: "file")
@@ -35,6 +38,8 @@ final class FileTranscript {
         cancel()
         let id = UUID()
         run = id
+        documentID = id
+        owner = state
         fileName = url.lastPathComponent
         parts = []
         // One engine for the whole file, so every piece gets the same format.
@@ -45,6 +50,7 @@ final class FileTranscript {
         phase = .running(0)
         state.isTranscribingFile = true
         let started = Date()
+        let pipeline = state.textPipeline
         task = Task { [weak self, weak state] in
             defer { if self?.run == id { state?.isTranscribingFile = false } }
             do {
@@ -52,10 +58,16 @@ final class FileTranscript {
                     try engine.begin()
                 } report: { part, fraction in
                     guard let self, self.run == id else { return }
-                    if let part, let text = state?.textPipeline.transcript(part.text), !text.isEmpty {
-                        self.parts.append(TranscriptPart(start: part.start, text: text))
+                    if let part, !part.text.isEmpty {
+                        let text = pipeline.transcript(part.text)
+                        if !text.isEmpty {
+                            self.parts.append(TranscriptPart(start: part.start, text: text))
+                        }
                     }
-                    self.phase = .running(fraction)
+                    if self.lastRefresh.duration(to: .now) >= .milliseconds(100) {
+                        self.lastRefresh = .now
+                        self.phase = .running(fraction)
+                    }
                 }
                 guard let self, self.run == id else { return }
                 // Length and timing only — the text is never logged.
@@ -75,8 +87,54 @@ final class FileTranscript {
         guard isRunning else { return }
         task?.cancel()
         task = nil
+        owner?.isTranscribingFile = false
         run = nil
         phase = parts.isEmpty ? .empty : .done
+    }
+}
+
+/// Keep the native selection and scroll position as new segments arrive.
+private struct TranscriptText: NSViewRepresentable {
+    let transcript: FileTranscript
+    let timestamps: Bool
+    let phase: FileTranscript.Phase
+
+    final class Coordinator {
+        var document: UUID?
+        var timestamps = false
+        var count = 0
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSScrollView {
+        let scroll = NSTextView.scrollableTextView()
+        scroll.drawsBackground = false
+        if let view = scroll.documentView as? NSTextView {
+            view.isEditable = false
+            view.drawsBackground = false
+            view.isSelectable = true
+        }
+        return scroll
+    }
+
+    func updateNSView(_ scroll: NSScrollView, context: Context) {
+        guard let view = scroll.documentView as? NSTextView, let storage = view.textStorage else { return }
+        let cursor = context.coordinator
+        if cursor.document != transcript.documentID || cursor.timestamps != timestamps {
+            view.string = ""
+            cursor.count = 0
+            cursor.document = transcript.documentID
+            cursor.timestamps = timestamps
+        }
+        let end = transcript.parts.count
+        guard end > cursor.count else { return }
+        let suffix = transcript.parts[cursor.count..<end].map { timestamps ? "[\($0.clock)] \($0.text)" : $0.text }
+        let text = (cursor.count == 0 ? "" : "\n\n") + suffix.joined(separator: "\n\n")
+        storage.append(NSAttributedString(string: text, attributes: [
+            .font: NSFont.preferredFont(forTextStyle: .body), .foregroundColor: NSColor.textColor
+        ]))
+        cursor.count = end
     }
 }
 
@@ -126,9 +184,7 @@ struct TranscriptView: View {
             if transcript.phase == .empty {
                 dropZone
             } else {
-                TextEditor(text: .constant(transcript.text(timestamps: timestamps)))
-                    .font(.body)
-                    .scrollContentBackground(.hidden)
+                TranscriptText(transcript: transcript, timestamps: timestamps, phase: transcript.phase)
                     .padding(8)
                     .background(Color.inlautSurface, in: .rect(cornerRadius: 10))
                     .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.inlautBorder))

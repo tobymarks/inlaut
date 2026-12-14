@@ -5,6 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="NAudio.Core" Version="3.3.0" />
+    <Compile Include="../../src/Inlaut.App/StreamingAudio.cs" Link="StreamingAudio.cs" />
     <ProjectReference Include="../../src/Inlaut.Core/Inlaut.Core.csproj" />
     <Compile Include="../../src/Inlaut.App/IndicatorLayout.cs" Link="IndicatorLayout.cs" />
     <Compile Include="../../src/Inlaut.Platform.Windows/WaveReader.cs" Link="WaveReader.cs" />

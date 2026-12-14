@@ -38,31 +38,31 @@ private struct MenuContent: View {
         if let engine = state.activeEngine {
             Text("Recognition: \(engine.name)")
         }
-        switch state.modelState {
+        switch state.models.modelState {
         case .downloading(let fraction):
-            Text("Downloading \(state.model.name): \(Int(fraction * 100)) %")
+            Text("Downloading \(state.models.model.name): \(Int(fraction * 100)) %")
         case .missing, .failed:
-            if state.engineChoice == .parakeet {
+            if state.models.engineChoice == .parakeet {
                 Button("Download Parakeet Model …") { state.showSetup() }
             }
         default:
             EmptyView()
         }
-        if state.keepModels, state.engineChoice == .parakeet {
+        if state.models.keepModels, state.models.engineChoice == .parakeet {
             Picker("Language", selection: $state.language) {
                 ForEach(DictationLanguage.allCases) { Text($0.label).tag($0) }
             }
         }
-        if let pending = state.modelSwitch, case .loading = pending.phase {
+        if let pending = state.models.modelSwitch, case .loading = pending.phase {
             Text("Loading \(pending.model.name) …")
         }
-        if let pending = state.modelSwitch, case .downloading(let fraction) = pending.phase {
+        if let pending = state.models.modelSwitch, case .downloading(let fraction) = pending.phase {
             Text("Switching to \(pending.model.name): \(Int(fraction * 100)) %")
         }
 
         if !state.lastText.isEmpty {
             Button("Copy Last Dictation") { state.copyLastText() }
-                .help(state.lastText)
+            Button("Forget Last Dictation") { state.clearLastText() }
         }
 
         Divider()
@@ -85,6 +85,6 @@ private struct MenuContent: View {
         Divider()
         Button("Quit") { NSApp.terminate(nil) }
             .keyboardShortcut("q")
-            .onAppear { state.refreshPermissions() }
+            .onAppear { state.permissions.refresh() }
     }
 }

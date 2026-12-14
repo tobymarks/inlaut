@@ -11,11 +11,11 @@ enum SettingsSnapshot {
     static func renderIfRequested(state: AppState) {
         guard let path = UserDefaults.standard.string(forKey: "renderSettings") else { return }
         Task {
-            for _ in 0..<240 where state.modelState != .ready { try? await Task.sleep(for: .milliseconds(500)) }
+            for _ in 0..<240 where state.models.modelState != .ready { try? await Task.sleep(for: .milliseconds(500)) }
             // Controls only show the accent colour in the key window of the active app.
             NSApp.setActivationPolicy(.regular)
             let host = NSHostingView(rootView: SettingsView(state: state))
-            host.frame = NSRect(x: 0, y: 0, width: 560, height: 740)
+            host.frame = NSRect(x: 0, y: 0, width: 560, height: 640)
             let window = KeyWindow(contentRect: host.frame, styleMask: [.titled], backing: .buffered, defer: false)
             window.appearance = NSAppearance(named: .darkAqua)
             window.contentView = host

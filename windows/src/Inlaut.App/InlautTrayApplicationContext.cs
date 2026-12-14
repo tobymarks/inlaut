@@ -11,6 +11,7 @@ public class InlautTrayApplicationContext : ApplicationContext
 {
     private readonly NotifyIcon _notifyIcon;
     private readonly AudioRecorder _recorder;
+    private readonly System.Windows.Forms.Timer _takeLimit = new() { Interval = StreamingAudio.MaxSeconds * 1000 };
     private readonly HotkeyReceiver _hotkeyReceiver;
     private readonly KeyTrigger _keyTrigger;
     private readonly RecordingIndicatorForm _indicator;
@@ -56,6 +57,14 @@ public class InlautTrayApplicationContext : ApplicationContext
             }));
         };
 
+        _takeLimit.Tick += (_, _) =>
+        {
+            _takeLimit.Stop();
+            if (!_recorder.IsRecording) return;
+            _keyTrigger.ResetTake();
+            StopDictation();
+        };
+
         InitIcons();
 
         var contextMenu = new FluentMenu();
@@ -66,6 +75,7 @@ public class InlautTrayApplicationContext : ApplicationContext
         {
             if (_lastDictation != null) new DictationReviewForm(_lastDictation).Show();
         });
+        var forgetItem = FluentMenu.Item(UiText.Get("Letztes Diktat vergessen"), "\uE74D", (_, _) => _lastDictation = null);
         var helpItem = new ToolStripMenuItem(UiText.Get("Hilfe && Diagnose")) { Tag = "\uE897" };
         var clipboardItem = new ToolStripMenuItem(UiText.Get("Eingabe per Zwischenablage"))
         {
@@ -110,7 +120,7 @@ public class InlautTrayApplicationContext : ApplicationContext
         helpItem.DropDownItems.Add(FluentMenu.Item(UiText.Get("Über inlaut"), "\uE946", (_, _) => ShowAbout()));
         contextMenu.Items.AddRange(new ToolStripItem[]
         {
-            statusItem, new ToolStripSeparator(), _dictateMenuItem, lastDictationItem, settingsItem, helpItem,
+            statusItem, new ToolStripSeparator(), _dictateMenuItem, lastDictationItem, forgetItem, settingsItem, helpItem,
             new ToolStripSeparator(), FluentMenu.Item(UiText.Get("Beenden"), "\uE7E8", (_, _) => Exit())
         });
         contextMenu.Opening += (_, _) =>
@@ -119,6 +129,7 @@ public class InlautTrayApplicationContext : ApplicationContext
             clipboardItem.Checked = _settings.UseClipboardInsertion;
             lastDictationItem.Enabled = _lastDictation != null && !_recorder.IsRecording && !_isTranscribing;
             captureItem.Checked = _captureRemaining > 0;
+            forgetItem.Visible = lastDictationItem.Enabled;
             captureItem.Enabled = !_recorder.IsRecording && !_isTranscribing;
             clipboardItem.Enabled = !_recorder.IsRecording && !_isTranscribing;
             captureItem.Text = _captureRemaining > 0 ? UiText.Format("Testaufnahmen speichern ({0} übrig)", _captureRemaining) : UiText.Get("Testaufnahmen speichern");
@@ -297,6 +308,7 @@ public class InlautTrayApplicationContext : ApplicationContext
             _dictationTarget = DirectTextInserter.CaptureTarget();
             if (_settings.PlaySounds) RecordingSounds.Play(starting: true);
             _recorder.Start(_settings.MicrophoneId);
+            _takeLimit.Start();
             LocalDiagnostics.Write("recording", new { });
             _notifyIcon.Icon = _recordingIcon;
             _notifyIcon.Text = _captureRemaining > 0 ? UiText.Get("inlaut - Testaufnahme (Audio + Text werden gespeichert)") : UiText.Get("inlaut - Aufnahme läuft...");
@@ -316,6 +328,7 @@ public class InlautTrayApplicationContext : ApplicationContext
 
         try
         {
+            _takeLimit.Stop();
             // Dispose stops capture and discards its buffer without converting,
             // transcribing, saving a test capture, or inserting any text. The
             // recorder can be started again after Dispose (as Start itself does).
@@ -349,8 +362,10 @@ public class InlautTrayApplicationContext : ApplicationContext
 
         try
         {
-            float[] samples = _recorder.Stop();
+            _takeLimit.Stop();
+            var audio = _recorder.StopCapture();
             if (_settings.PlaySounds) RecordingSounds.Play(starting: false);
+            float[] samples = audio == null ? [] : await Task.Run(audio.Finish);
             LocalDiagnostics.Write("recorded", LocalDiagnostics.DescribeAudio(samples));
             bool captureRequested = _captureRemaining > 0;
             string? captureRoot = _captureRoot;
@@ -477,6 +492,7 @@ public class InlautTrayApplicationContext : ApplicationContext
             return;
         }
         _isExiting = true;
+        _takeLimit.Dispose();
         _updateTimer.Stop(); _updateTimer.Dispose();
         _settingsForm?.Dispose();
         _keyTrigger.Dispose();

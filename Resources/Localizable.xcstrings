@@ -324,16 +324,6 @@
         }
       }
     },
-    "Dictate your way.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So diktierst du."
-          }
-        }
-      }
-    },
     "Dictate: **hold 🌐** · double-tap for hands-free": {
       "localizations": {
         "de": {
@@ -434,16 +424,6 @@
         }
       }
     },
-    "Download speech recognition": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spracherkennung laden"
-          }
-        }
-      }
-    },
     "Downloading %@": {
       "localizations": {
         "de": {
@@ -490,16 +470,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Engine"
-          }
-        }
-      }
-    },
-    "Everything is recognized on this Mac. No recordings or texts are stored or sent.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alles wird auf diesem Mac erkannt. Es werden keine Aufnahmen oder Texte gespeichert oder übertragen."
           }
         }
       }
@@ -960,16 +930,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bereit"
-          }
-        }
-      }
-    },
-    "Recognition, keys and words – set up to suit you.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spracherkennung, Tasten und Wörter – passend zu dir."
           }
         }
       }
@@ -2053,6 +2013,106 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ entfernen"
+          }
+        }
+      }
+    },
+    "About inlaut": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über inlaut"
+          }
+        }
+      }
+    },
+    "Advanced": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erweitert"
+          }
+        }
+      }
+    },
+    "Dictionary": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wörterbuch"
+          }
+        }
+      }
+    },
+    "Forget Last Dictation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letztes Diktat vergessen"
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allgemein"
+          }
+        }
+      }
+    },
+    "Recognition stays on this Mac. The last dictation stays in memory until you replace it, forget it or quit.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Erkennung bleibt auf diesem Mac. Das letzte Diktat bleibt im Arbeitsspeicher, bis du es ersetzt, aus dem Menü entfernst oder inlaut beendest."
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen"
+          }
+        }
+      }
+    },
+    "Stop Test": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test beenden"
+          }
+        }
+      }
+    },
+    "Try Dictation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktat testen"
+          }
+        }
+      }
+    },
+    "Your test appears here only.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Probediktat erscheint nur hier."
           }
         }
       }
