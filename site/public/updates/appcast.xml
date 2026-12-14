@@ -9,6 +9,18 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         <description>Neue Versionen von inlaut für macOS.</description>
         <language>de</language>
         <item>
+            <title>0.7.0</title>
+            <pubDate>Tue, 15 Dec 2026 00:12:04 +0100</pubDate>
+            <link>https://inlaut.de</link>
+            <sparkle:version>10</sparkle:version>
+            <sparkle:shortVersionString>0.7.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <sparkle:releaseNotesLink xml:lang="de" sparkle:edSignature="hjm4/5Dqt4CEgC3t365kQZyiFVoq1z2c5HSUEnpvJfdMzr88LvOSVEhVmBMTYUh1E+zKfT3ZxRIWVVJVwevvBA==" sparkle:length="1167">https://inlaut.de/updates/notes/Inlaut-0.7.0.de.html</sparkle:releaseNotesLink>
+            <sparkle:releaseNotesLink xml:lang="en" sparkle:edSignature="k1B3Sm5e3EmBe3GE1L7WKPlzO8YOupt0UWqrtLLyBVdDjeAPK1UcYr/x+eOvPdRRf3reQjv7axb8t7eHaVvJBw==" sparkle:length="1011">https://inlaut.de/updates/notes/Inlaut-0.7.0.en.html</sparkle:releaseNotesLink>
+            <enclosure url="https://github.com/tobymarks/inlaut/releases/download/v0.7.0/Inlaut-0.7.0.zip" length="6709107" type="application/octet-stream" sparkle:edSignature="UdPNxlTRcfBCEsvGMG7TN5APsYpqavgq+NhQ7VgUbqNvJZuL2HRe8YHzA2gmOrj/zhGzTFsopglUuVzqeVKQAA=="/>
+        </item>
+        <item>
             <title>0.6.1</title>
             <pubDate>Mon, 16 Nov 2026 10:39:44 +0100</pubDate>
             <link>https://inlaut.de</link>
@@ -32,21 +44,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
             <sparkle:releaseNotesLink xml:lang="en" sparkle:edSignature="u8wEEUPeoi/kgn7U55eWZgt+16PMXKbMZjMVT9Z2ihKrI00CslsEpVV9NwPEM5QhLFeQMxRwK2JfQo1Mvzy3Ag==" sparkle:length="1310">https://inlaut.de/updates/notes/Inlaut-0.6.0.en.html</sparkle:releaseNotesLink>
             <enclosure url="https://github.com/tobymarks/inlaut/releases/download/v0.6.0/Inlaut-0.6.0.zip" length="6670178" type="application/octet-stream" sparkle:edSignature="Zqjr9m+Q8bXYiB1JgzfjFS6IMUNlGQSYdTG70rKoMMJLZX1Us+9HUb+D//KZRsvviUiRJCjwwtvK70W34OUlAw=="/>
         </item>
-        <item>
-            <title>0.5.1</title>
-            <pubDate>Tue, 20 Oct 2026 11:13:39 +0200</pubDate>
-            <link>https://inlaut.de</link>
-            <sparkle:version>7</sparkle:version>
-            <sparkle:shortVersionString>0.5.1</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <sparkle:releaseNotesLink xml:lang="de" sparkle:edSignature="1+dDzItXvVlHTZvD/Py7caz68O7RYrDGTElJDdjIL2GPtpGlXN0YHzQJKizvMAARwROOaJTY1zmnWcqgDQ2nDg==" sparkle:length="1111">https://inlaut.de/updates/notes/Inlaut-0.5.1.de.html</sparkle:releaseNotesLink>
-            <sparkle:releaseNotesLink xml:lang="en" sparkle:edSignature="RyqSH04a7Ys3DK9dGF3XpPZ990l28xj5jsBV2AOClFnK8sq0Q5DKiGN5wfjaa1yG9UuefMo6GQR0VZ4glUMiBg==" sparkle:length="1052">https://inlaut.de/updates/notes/Inlaut-0.5.1.en.html</sparkle:releaseNotesLink>
-            <enclosure url="https://github.com/tobymarks/inlaut/releases/download/v0.5.1/Inlaut-0.5.1.zip" length="6645304" type="application/octet-stream" sparkle:edSignature="Zz6Ty0QZu3e7xV5lph+KGH0TNXKlIK0mtflFLAv5dR2EGYtSkQFT+2Vhb08B7Wef1AJeD8d8AcKPbYcdFXH9Cg=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: Hxn8ZmzC7yvoiwwFHD1Cd0OzSFm4Bi9Az7Lrs8ar29o2Z8l2m+iAolxvUXVlTGgrF0bm259Lp+5gmEDxgz+kAw==
-length: 4349
+edSignature: 6J4eL28dUz0Gkr3CSZ6/VoFxdHIjtGTXmCmLvRP1bEobqOd6AstRI6E3W9+nIOXgn6e1lOy7VIzBkl7C7qEWCA==
+length: 4350
 -->

@@ -26,7 +26,7 @@ The app and website use the **Sprachimpuls / Petrol & Mint** brand kit, with nat
 
 ## Download for macOS
 
-[Download inlaut 0.6.1](https://github.com/tobymarks/inlaut/releases/download/v0.6.1/Inlaut-0.6.1-en.dmg) ([German disk image](https://github.com/tobymarks/inlaut/releases/download/v0.6.1/Inlaut-0.6.1.dmg)) for Apple Silicon and macOS 26 or later. Open the DMG, drag inlaut onto the Applications folder, then open inlaut from Applications. You can eject the disk image after copying. Both the app and the DMG are Developer ID signed and notarized by Apple.
+[Download inlaut 0.7.0](https://github.com/tobymarks/inlaut/releases/download/v0.7.0/Inlaut-0.7.0-en.dmg) ([German disk image](https://github.com/tobymarks/inlaut/releases/download/v0.7.0/Inlaut-0.7.0.dmg)) for Apple Silicon and macOS 26 or later. Open the DMG, drag inlaut onto the Applications folder, then open inlaut from Applications. You can eject the disk image after copying. Both the app and the DMG are Developer ID signed and notarized by Apple.
 
 Or with Homebrew:
 
@@ -38,9 +38,9 @@ Setup downloads the speech model (around 630 MB) and guides you through language
 
 ## Windows beta
 
-[Download inlaut 0.7.0-beta.11 for Windows x64](https://github.com/tobymarks/inlaut/releases/download/windows-v0.7.0-beta.11/inlaut-0.7.0-beta.11-windows-x64-setup.exe). This is an **unsigned beta** for Windows 10/11, with German and English dictation and independently selectable interface language. Windows may show SmartScreen or an unknown-publisher warning. Read the [installation guidance and limitations](https://inlaut.de/en/windows) before installing; some device policies can block unsigned apps entirely.
+[Download inlaut 0.7.0-beta.12 for Windows x64](https://github.com/tobymarks/inlaut/releases/download/windows-v0.7.0-beta.12/inlaut-0.7.0-beta.12-windows-x64-setup.exe). This is an **unsigned beta** for Windows 10/11, with German and English dictation and independently selectable interface language. Windows may show SmartScreen or an unknown-publisher warning. Read the [installation guidance and limitations](https://inlaut.de/en/windows) before installing; some device policies can block unsigned apps entirely.
 
-Close inlaut before installing. Updates are **manual downloads from the website**: this beta cannot install updates through the signed in-app update mechanism. Both speech models are bundled and run locally. Windows 11/device compatibility and recognition quality still need broader testing; mixed-language dictation is Mac-only. [Release notes and SHA-256 checksum](https://github.com/tobymarks/inlaut/releases/tag/windows-v0.7.0-beta.11) · [Windows source and build instructions](windows/README.md).
+Close inlaut before installing. Updates are **manual downloads from the website**: this beta cannot install updates through the signed in-app update mechanism. Both speech models are bundled and run locally. Windows 11/device compatibility and recognition quality still need broader testing; mixed-language dictation is Mac-only. [Release notes and SHA-256 checksum](https://github.com/tobymarks/inlaut/releases/tag/windows-v0.7.0-beta.12) · [Windows source and build instructions](windows/README.md).
 
 Direct input leaves your clipboard untouched. If you enable clipboard insertion, the dictation replaces the previous clipboard contents and remains there until you copy something else.
 
